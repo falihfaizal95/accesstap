@@ -1,89 +1,137 @@
-# AccessTap
+# AccessTap: Final Prototype README
 
-CSCI 4800 Human-Computer Interaction · Group 10 · Milestone 5: Final Prototype
-Team: Yogesh Karthikeyan, Rishal Charles, Falih Faizal, Colton Helms, Alex Butticaz
+**Course:** CSCI 4800 Human-Computer Interaction · Milestone 5: Final Prototype
+**Team (Group 10):** Yogesh Karthikeyan, Rishal Charles, Falih Faizal, Colton Helms, Alex Butticaz
 
-**Live prototype:** https://accesstap.vercel.app (open `/demo` on a laptop or desktop, with sound on)
+## Links
 
-## What it is
-
-Self-service kiosks assume everyone can see the screen and touch it precisely. People who are blind or have low vision end up asking staff for help, waiting longer, and reading private details (birthday, insurance, card numbers) out loud.
-
-AccessTap is a mobile app plus a kiosk standard. The user sets up their accessibility settings and personal details once on their phone. At **any store's kiosk** (restaurant, grocery self-checkout, clinic, ATM...) they tap their phone, or a physical AccessTap card, on the reader:
-
-- The kiosk instantly switches to their settings: voice guidance, text size, high contrast, captions, language, extra time.
-- If the kiosk needs personal details, the phone asks first and the user approves exactly which ones. A card tap uses sharing rules the user set in advance.
-- Sensitive values are masked on screen and spoken only as "ending in 0937".
-- When they finish, the kiosk resets for the next customer and the phone keeps a record of what each store received.
-
-## How to use the prototype
-
-| Page | What it is |
+| What | Link |
 |---|---|
-| `/` | Overview and task list |
-| `/demo` | **Main prototype.** Phone on the left, kiosk on the right, with a kiosk picker and a task guide |
-| `/phone` | Phone app only (fills the screen on a real phone) |
-| `/kiosk` | Kiosk only, with a station code to pair with a real phone |
+| **Interactive prototype (start here)** | https://accesstap.vercel.app/demo |
+| Project overview page | https://accesstap.vercel.app |
+| Source files | https://github.com/falihfaizal95/accesstap |
 
-### Task flows
+Both links are public. No account, sign-in, download or access request is needed.
 
-1. **Set up accessibility settings (phone).** Finish onboarding and add the card to Wallet. Wallet → "Change accessibility settings" → pick Extra large text, Voice guidance, High contrast, try the voice sample → Save changes.
-2. **Use any store's kiosk with your settings.** Pick BurgerHub, tap "Tap to a kiosk" on the phone (or double-click the phone frame's side button, like Apple Pay, from any screen), approve name + allergies on the phone, order (instant "Added" feedback, allergy warning, duplicate-item check), pay. Then pick FreshMart and tap again: same settings, different store, no setup.
-3. **Private check-in without saying anything out loud.** Pick Riverside Clinic, tap, approve name / birthday / insurance / phone (try "Always allow"), confirm the masked details, check in. Open Activity on the phone to see every visit and exactly what was shared.
-4. **Bonus: physical card at an ATM.** Pick Peach State Bank and click the reader under the kiosk screen. The same profile loads, the phone shows a "card used" alert, and PIN digits are never spoken.
+## 1. What AccessTap is
 
-"Reset demo" restores the demo profile (Robert Hayes, 68, low vision) and clears activity.
+Self-service kiosks assume everyone can see the screen and touch it precisely. People who are blind or have low vision end up asking staff for help, waiting longer, and saying private details (birthday, insurance, card numbers) out loud.
 
-### Two real devices
+AccessTap is a phone app that works with any store's kiosk: restaurants, grocery self-checkout, clinics, ATMs. The user sets up their accessibility settings and personal details once. At a kiosk they tap their phone, or a physical AccessTap card, on the reader, the same way they would pay with Apple Pay:
 
-Open `/kiosk` on a laptop and note the station code. Open `/phone` on a phone, finish setup, then Settings → Demo tools → enter the code. Tapping on the phone now drives the laptop kiosk.
+- The kiosk switches to their settings: voice guidance, text size, high contrast, captions, language and extra time.
+- If the kiosk needs personal details, the phone asks first and the user picks exactly what to share.
+- Sensitive numbers are masked on screen and read aloud only as "ending in 0937".
+- When they finish, the kiosk goes back to normal for the next customer, and the phone keeps a record of what each store received.
 
-## Changes from lo-fi testing (Milestone 4)
+## 2. Tool it runs with
 
-| Issue found | Severity | Fix in this prototype |
-|---|---|---|
-| Unsure what to do next | 3 | Every kiosk screen has "Step X of Y", a 👉 instruction line, one big primary button, and Help / Cancel. Voice guidance reads the next step. |
-| Wanted reassurance after each step | 2 | Confirmation after every action: toast after saving on the phone, chime + "Connected" after a tap, "✓ Added" on each item, a final confirmation on both the kiosk and the phone. |
-| Unclear that phone and card load the same profile | 2 | Stated on onboarding ("Phone or card. Same profile."), on the Wallet screen, and on every kiosk's welcome screen. |
+The prototype is a **web app that runs in a browser**. There is nothing to install.
 
-Also from earlier research: instant tap feedback and duplicate checks (Jordan), settings that apply only to that person's visit so other customers aren't slowed down (Kristi), and fewer screens (Maria).
+- **To use it:** a laptop or desktop with a current Chrome, Safari or Edge, and sound turned on. (Firefox works, but its voices are weaker.)
+- **Built with:** Next.js 16, React 19, TypeScript and Tailwind CSS. We chose code over Figma so the prototype has real behavior: spoken voice guidance, a working backend, and two screens (phone and kiosk) that talk to each other like real devices.
+- **Hosted on:** Vercel.
+- **Backend:** a small API inside the same app, with data stored in Upstash Redis. The phone and the card carry only a token. The kiosk sends the token to the backend and gets back the user's settings, plus only the personal details the user approved.
 
-## How it's built
+## 3. Operating instructions
 
-- **Next.js 16 + React 19 + TypeScript + Tailwind CSS 4**, hosted on **Vercel**.
-- **Backend:** Next.js route handlers in `src/app/api`, storing data in **Upstash Redis** (falls back to in-memory storage locally if no Redis env vars are set).
-- The card and the phone hold only a **token**. The kiosk sends the token to the backend and receives the user's settings, plus only the personal fields the user approved.
-- Phone and kiosk are separate components that only talk through the API, the same way two real devices would.
-- Voice uses the browser's built-in speech synthesis; sounds use Web Audio; vibration uses the Vibration API where supported.
+### Getting started
 
-| Endpoint | Purpose |
-|---|---|
-| `POST /api/profile`, `GET/PUT /api/profile/[token]` | Create / read / update a profile |
-| `POST /api/station/[station]` | A kiosk screen registers which store it is showing |
-| `POST /api/tap` | Phone or card tapped: starts a session, returns what the kiosk is requesting |
-| `POST /api/session/[station]/approve` | The phone answers the share request (once / always / deny) |
-| `GET /api/session/[station]` | Kiosk and phone poll for session state |
-| `POST /api/session/[station]/complete` | Kiosk finished its task; logs a visit |
-| `DELETE /api/session/[station]` | Cancel or time out |
-| `GET /api/visits/[token]` | Activity history |
-| `POST /api/reset` | Restore the demo profile |
+1. Open **https://accesstap.vercel.app/demo** on a laptop or desktop. Make the browser window as large as you can and turn sound on.
+2. The screen shows **your phone** on the left and **a store's kiosk** on the right.
+3. Use the buttons along the top (**BurgerHub, FreshMart, Riverside Clinic, Peach State Bank**) to choose which kiosk you're standing in front of.
+4. Click **Show task guide** at any time for the steps below.
+5. On the phone, go through the 4 setup screens, then tap **Add to Wallet** and **Start using AccessTap**. This creates a demo profile for "Robert Hayes, 68, low vision". All of its data is made up.
 
-### Run locally
+### Two ways to tap a kiosk
+
+- On the phone's Wallet tab, tap **Tap to a kiosk**.
+- Or, from any screen in the app, **double-click the side button** on the right edge of the drawn iPhone. The AccessTap card pulls up the way Apple Pay does: a Face ID check, then "Hold Near Reader". Double-tapping the card on the Wallet tab does the same thing.
+
+### Task 1: Set up your accessibility settings (phone)
+
+1. On the Wallet tab, tap **Change accessibility settings**.
+2. Choose **Extra large** text and turn on **Voice guidance** and **High contrast**. Tap **Play voice sample** to hear the voice. The preview box updates as you go.
+3. Tap **Save changes**. A confirmation appears at the bottom.
+
+### Task 2: Use any store's kiosk with your settings
+
+1. Choose **BurgerHub**, then tap the kiosk with the phone (either way above).
+2. The kiosk says "Phone connected" and switches to your settings.
+3. A request appears on the phone: BurgerHub wants your name and allergies. Tap **Share this time**.
+4. On the kiosk, tap **Start my order**. Add items and notice:
+   - the instant "✓ Added" feedback
+   - the warning on the peanut dish (Robert is allergic)
+   - the "Add another?" check if you tap the same item twice
+5. Tap **Review order**, then **Pay**, then **Pay now**. The kiosk and the phone both confirm.
+6. Choose **FreshMart** and tap again. Your settings apply right away at a different store, with no setup. Scan a few items and pay.
+
+### Task 3: Private check-in without saying anything out loud
+
+1. Choose **Riverside Clinic** and tap the kiosk.
+2. On the phone, approve name, birthday, insurance and phone. Try **Always allow** so this clinic won't ask again.
+3. On the kiosk, confirm the appointment and your details. Insurance and phone numbers are masked; tap any row to hear it read aloud. Tap **Check in**.
+4. Open the **Activity** tab on the phone. It lists every store visited and exactly what each one received.
+
+### Bonus: Physical card at an ATM
+
+1. Choose **Peach State Bank**.
+2. Click the **"Tap phone or card here"** reader under the kiosk screen. This simulates tapping the physical AccessTap card.
+3. The same profile loads, and the phone shows a "card used" alert.
+4. Withdraw cash. Any 4 digits work as the PIN, and the voice never reads the digits.
+
+### Other controls
+
+- **Reset demo** (top right): restores the demo profile and clears activity.
+- **Cancel** and **Help** appear on every kiosk screen.
+- **Kiosk timeout:** a kiosk left alone asks "Are you still there?" and then resets. With Extra time on, it waits much longer.
+- **Two real devices:** open https://accesstap.vercel.app/kiosk on a laptop and note the station code at the top. Open https://accesstap.vercel.app/phone on a phone, finish setup, then go to **Settings → Demo tools**, enter the code and tap **Connect to this station**. Tapping on the phone now controls the laptop kiosk.
+
+### Running the source code locally (optional)
+
+Requires Node.js 20 or newer.
 
 ```bash
 npm install
 npm run dev
 ```
 
-Then open http://localhost:3000/demo. No database setup is needed locally.
+Then open http://localhost:3000/demo. No database setup is needed; without Redis credentials the app stores data in memory.
 
-## Limitations
+## 4. Changes from our lo-fi prototype testing (Milestone 4)
 
-- **Side-button shortcut is simulated.** Double-clicking the side button on the drawn iPhone (or double-tapping the card on the Wallet tab) opens the AccessTap pass with a Face ID check, like Apple Pay. A real app would register the pass with Apple Wallet for this.
-- **NFC and Apple Wallet are simulated.** A website can't use a phone's NFC chip or add a real Wallet pass, so "Tap to a kiosk" uses a hold-near-reader animation and the card tap is a button on the kiosk's reader.
-- **Demo data only.** Every new visitor gets a copy of the made-up "Robert Hayes" profile. There is no login, and the token is the only credential.
-- **Simulated store tasks.** Menus, scanned items, appointments, payments and ATM balances are hard-coded. No money moves; any 4-digit PIN works.
-- **Voice depends on the browser.** Speech sounds different per device, and some browsers only speak after you've clicked the page once.
-- **Languages:** kiosk screens support English and Spanish; the phone app is English only.
-- **Polling, not push.** The phone and kiosk check for updates about once a second, so there can be a short delay.
-- Profiles expire after 30 days of inactivity.
+| Problem found in testing | Severity (0–4) | How the final prototype fixes it |
+|---|---|---|
+| Users were unsure what to do next | 3 | Every kiosk screen shows "Step X of Y", a 👉 line saying what to do, one large main button, and Help and Cancel. Voice guidance reads the next step aloud. |
+| Users wanted reassurance after each step | 2 | A confirmation after every action: a message after saving on the phone, a chime and "Connected" after a tap, "✓ Added" on each item, and a final confirmation on both the kiosk and the phone. |
+| It wasn't clear that the phone and the card load the same profile | 2 | Stated during setup ("Phone or card. Same profile."), on the Wallet tab, and on every kiosk's welcome screen. |
+
+We also added ideas from earlier research:
+- **Jordan:** instant tap feedback and a duplicate-item check.
+- **Kristi:** settings apply only to that person's visit, so other customers aren't slowed down.
+- **Maria:** fewer screens per task.
+
+## 5. Limitations of the current implementation
+
+- **NFC tapping and Apple Wallet are simulated.** A website can't use a phone's NFC chip or add a real Wallet pass. "Tap to a kiosk" plays a hold-near-reader animation, and the physical card tap is a button under the kiosk screen.
+- **The side-button double-click is simulated.** Real iPhones don't let websites use the side button, so the prototype draws one on the phone frame. A real app would register its pass with Apple Wallet to get this shortcut.
+- **Face ID is simulated.** It shows the check but doesn't scan a face.
+- **Demo data only.** Every visitor gets a copy of the made-up Robert Hayes profile. There is no real login; the card token is the only credential. Don't enter real personal information.
+- **Store tasks are hard-coded.** Menus, scanned items, appointments, payments and ATM balances are fake. No money moves, and any 4-digit PIN works.
+- **Four example stores.** The kiosk system is built so a new store is just a small configuration, but only BurgerHub, FreshMart, Riverside Clinic and Peach State Bank are included.
+- **Voice depends on the browser.** It sounds different on each computer, and some browsers stay silent until you've clicked the page once.
+- **Languages.** Kiosk screens support English and Spanish. The phone app is English only.
+- **Updates can lag.** The phone and kiosk check for changes about once a second, so there can be a brief delay.
+- **Screen size.** The demo is designed for a laptop or desktop. On a phone, use `/phone` for the phone app.
+- **Data expiry.** Demo profiles are deleted after 30 days of no use.
+
+## Code map
+
+| Path | What's there |
+|---|---|
+| `src/app/demo` | Split-screen demo page |
+| `src/app/phone`, `src/app/kiosk` | Phone-only and kiosk-only pages |
+| `src/components/phone` | Phone app screens |
+| `src/components/kiosk` | Shared kiosk system and the four store tasks |
+| `src/app/api` | Backend API routes |
+| `src/lib` | Data types, store setup, database and server logic |
